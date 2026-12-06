@@ -3,8 +3,8 @@ pipeline {
 
     environment {
         PATH = "C:\\Program Files\\Docker\\Docker\\resources\\bin;${env.PATH}"
-
     }
+
     stages {
 
         stage('Checkout') {
@@ -18,25 +18,7 @@ pipeline {
             steps {
                 bat 'where docker'
                 bat 'docker --version'
-                script {
-                    int maxAttempts = 12
-                    int attempt = 0
-                    int dockerStatus = 1
-
-                    while (attempt < maxAttempts && dockerStatus != 0) {
-                        attempt++
-                        dockerStatus = bat(script: 'docker info', returnStatus: true)
-
-                        if (dockerStatus != 0 && attempt < maxAttempts) {
-                            echo "Docker Engine is not ready (attempt ${attempt}/${maxAttempts}); retrying in 10 seconds."
-                            sleep(time: 10, unit: 'SECONDS')
-                        }
-                    }
-
-                    if (dockerStatus != 0) {
-                        error('Docker Engine is unavailable after 12 attempts. Start Docker Desktop and ensure the Jenkins service account can access it.')
-                    }
-                }
+                bat 'docker ps'
             }
         }
 
@@ -48,7 +30,7 @@ pipeline {
 
         stage('Stop Old Container') {
             steps {
-                bat 'docker rm -f student-demo || exit /b 0'
+                bat 'docker rm -f student-demo 2>nul || exit /b 0'
             }
         }
 
